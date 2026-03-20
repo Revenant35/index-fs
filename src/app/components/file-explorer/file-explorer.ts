@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,11 +17,12 @@ import { RenameDialog } from '../dialogs/rename-dialog/rename-dialog';
   templateUrl: './file-explorer.html',
   styleUrl: './file-explorer.css',
 })
-export class FileExplorer implements OnInit {
+export class FileExplorer implements OnInit, OnDestroy {
   private fs = inject(FileSystemService);
   private dialog = inject(MatDialog);
+  private popstateHandler = () => this.onPopState();
 
-  currentPath = signal('/');
+  currentPath = signal(this.readPathFromUrl());
   entries = signal<FileSystemEntry[]>([]);
   loading = signal(false);
 
@@ -40,7 +41,20 @@ export class FileExplorer implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    window.addEventListener('popstate', this.popstateHandler);
     await this.loadEntries();
+  }
+
+  ngOnDestroy(): void {
+    window.removeEventListener('popstate', this.popstateHandler);
+  }
+
+  private onPopState(): void {
+    const path = this.readPathFromUrl();
+    if (path !== this.currentPath()) {
+      this.currentPath.set(path);
+      this.loadEntries();
+    }
   }
 
   async loadEntries(): Promise<void> {
@@ -59,7 +73,14 @@ export class FileExplorer implements OnInit {
 
   navigateTo(path: string): void {
     this.currentPath.set(path);
+    history.pushState(null, '', path);
     this.loadEntries();
+  }
+
+  private readPathFromUrl(): string {
+    const decoded = decodeURIComponent(window.location.pathname);
+    if (decoded === '' || decoded === '/') return '/';
+    return decoded.endsWith('/') ? decoded : decoded + '/';
   }
 
   onEntryClick(entry: FileSystemEntry): void {
