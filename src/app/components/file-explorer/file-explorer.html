@@ -10,9 +10,7 @@
     [breadcrumbs]="breadcrumbs()"
     (navigate)="navigateTo($event)" />
   <div class="actions">
-    <app-search-bar
-      [value]="searchQuery()"
-      (valueChange)="onSearch($event)" />
+    <app-search-bar [formField]="searchForm.search" />
     <button mat-icon-button (click)="pasteEntry()" [disabled]="!clipboard()">
       <mat-icon>content_paste</mat-icon>
     </button>
@@ -39,7 +37,7 @@
 
 @if (searching()) {
   <app-entry-list
-    [entries]="searchResults()"
+    [entries]="searchResults.value()"
     [searchMode]="true"
     (entryClick)="onSearchResultClick($event)" />
 } @else {

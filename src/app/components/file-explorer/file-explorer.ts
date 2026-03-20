@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,10 +14,21 @@ import { FileEditor } from '../file-editor/file-editor';
 import { BreadcrumbNav } from './breadcrumb-nav/breadcrumb-nav';
 import { SearchBar } from './search-bar/search-bar';
 import { EntryList } from './entry-list/entry-list';
+import { debounce, form, FormField } from '@angular/forms/signals';
 
 @Component({
   selector: 'app-file-explorer',
-  imports: [MatButtonModule, MatIconModule, MatMenuModule, MatProgressBarModule, FileEditor, BreadcrumbNav, SearchBar, EntryList],
+  imports: [
+    MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
+    MatProgressBarModule,
+    FileEditor,
+    BreadcrumbNav,
+    SearchBar,
+    EntryList,
+    FormField,
+  ],
   templateUrl: './file-explorer.html',
   styleUrl: './file-explorer.scss',
 })
@@ -27,16 +38,38 @@ export class FileExplorer implements OnInit, OnDestroy {
   private snackBar = inject(MatSnackBar);
   private popstateHandler = () => this.onPopState();
 
+  private readonly query = signal({
+    search: '',
+  });
+
+  protected readonly searchForm = form(this.query, (p) => {
+    debounce(p.search, 300);
+  });
+
   currentPath = signal(this.readPathFromUrl());
   entries = signal<FileSystemEntry[]>([]);
   loading = signal(false);
-  searchQuery = signal('');
-  searchResults = signal<FileSystemEntry[]>([]);
-  searching = signal(false);
   clipboard = signal<FileSystemEntry | null>(null);
   clipboardOp = signal<'cut' | 'copy' | null>(null);
   currentFile = signal<FileSystemEntry | null>(null);
   emptyFolders = signal<Set<string>>(new Set());
+
+  searchResults = resource({
+    params: () => ({ query: this.query() }),
+    loader: async ({ params }) => {
+      const query = params.query.search.trim();
+      if (!query) {
+        return [];
+      }
+
+      const results = await this.fs.search(query);
+      results.sort((a, b) => a.name.localeCompare(b.name));
+      return results;
+    },
+    defaultValue: [],
+  });
+
+  searching = computed(() => this.query().search.trim().length > 0);
 
   breadcrumbs = computed(() => {
     const path = this.currentPath();
@@ -102,19 +135,6 @@ export class FileExplorer implements OnInit, OnDestroy {
     return decoded.endsWith('/') ? decoded : decoded + '/';
   }
 
-  async onSearch(query: string): Promise<void> {
-    this.searchQuery.set(query);
-    if (!query.trim()) {
-      this.searchResults.set([]);
-      this.searching.set(false);
-      return;
-    }
-    this.searching.set(true);
-    const results = await this.fs.search(query.trim());
-    results.sort((a, b) => a.name.localeCompare(b.name));
-    this.searchResults.set(results);
-  }
-
   onSearchResultClick(entry: FileSystemEntry): void {
     if (entry.type === 'folder') {
       this.navigateTo(entry.path);
@@ -123,8 +143,9 @@ export class FileExplorer implements OnInit, OnDestroy {
       this.currentPath.set(parent);
       this.openFile(entry);
     }
-    this.searchQuery.set('');
-    this.searching.set(false);
+    this.query.set({
+      search: ''
+    });
   }
 
   onEntryClick(entry: FileSystemEntry): void {
@@ -232,7 +253,9 @@ export class FileExplorer implements OnInit, OnDestroy {
 
     try {
       if (op === 'cut') {
-        const currentParent = this.fs.getParentPath(entry.type === 'folder' ? entry.path : entry.path);
+        const currentParent = this.fs.getParentPath(
+          entry.type === 'folder' ? entry.path : entry.path,
+        );
         if (currentParent === this.currentPath()) {
           this.snackBar.open('Already in the same folder', undefined, { duration: 3000 });
           return;
