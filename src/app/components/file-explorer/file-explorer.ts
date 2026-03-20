@@ -1,0 +1,128 @@
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { FileSystemService } from '../../services/file-system.service';
+import { FileSystemEntry } from '../../models/filesystem.models';
+import { CreateDialog, CreateDialogResult } from '../dialogs/create-dialog/create-dialog';
+import { FileContentDialog } from '../dialogs/file-content-dialog/file-content-dialog';
+import { RenameDialog } from '../dialogs/rename-dialog/rename-dialog';
+
+@Component({
+  selector: 'app-file-explorer',
+  imports: [MatButtonModule, MatIconModule, MatListModule, MatMenuModule, MatProgressBarModule],
+  templateUrl: './file-explorer.html',
+  styleUrl: './file-explorer.css',
+})
+export class FileExplorer implements OnInit {
+  private fs = inject(FileSystemService);
+  private dialog = inject(MatDialog);
+
+  currentPath = signal('/');
+  entries = signal<FileSystemEntry[]>([]);
+  loading = signal(false);
+
+  breadcrumbs = computed(() => {
+    const path = this.currentPath();
+    if (path === '/') return [{ name: 'Root', path: '/' }];
+
+    const parts = path.split('/').filter(Boolean);
+    const crumbs = [{ name: 'Root', path: '/' }];
+    let accumulated = '/';
+    for (const part of parts) {
+      accumulated += part + '/';
+      crumbs.push({ name: part, path: accumulated });
+    }
+    return crumbs;
+  });
+
+  async ngOnInit(): Promise<void> {
+    await this.loadEntries();
+  }
+
+  async loadEntries(): Promise<void> {
+    this.loading.set(true);
+    try {
+      const items = await this.fs.listDirectory(this.currentPath());
+      items.sort((a, b) => {
+        if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
+        return a.name.localeCompare(b.name);
+      });
+      this.entries.set(items);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  navigateTo(path: string): void {
+    this.currentPath.set(path);
+    this.loadEntries();
+  }
+
+  onEntryClick(entry: FileSystemEntry): void {
+    if (entry.type === 'folder') {
+      this.navigateTo(entry.path);
+    } else {
+      this.openFileContentDialog(entry);
+    }
+  }
+
+  openFileContentDialog(entry: FileSystemEntry): void {
+    const ref = this.dialog.open(FileContentDialog, {
+      width: '600px',
+      data: { name: entry.name, content: entry.content ?? '' },
+    });
+
+    ref.afterClosed().subscribe(async (content: string | undefined) => {
+      if (content === undefined) return;
+      await this.fs.updateFileContent(entry, content);
+      await this.loadEntries();
+    });
+  }
+
+  openCreateDialog(type: 'file' | 'folder'): void {
+    const ref = this.dialog.open(CreateDialog, {
+      width: '400px',
+      data: { type },
+    });
+
+    ref.afterClosed().subscribe(async (result: CreateDialogResult | undefined) => {
+      if (!result) return;
+      if (type === 'folder') {
+        await this.fs.createFolder(this.currentPath(), result.name);
+      } else {
+        await this.fs.createFile(this.currentPath(), result.name, result.content ?? '');
+      }
+      await this.loadEntries();
+    });
+  }
+
+  openRenameDialog(event: Event, entry: FileSystemEntry): void {
+    event.stopPropagation();
+    const ref = this.dialog.open(RenameDialog, {
+      width: '400px',
+      data: { currentName: entry.name },
+    });
+
+    ref.afterClosed().subscribe(async (newName: string | undefined) => {
+      if (!newName || newName === entry.name) return;
+      await this.fs.renameEntry(entry, newName);
+      await this.loadEntries();
+    });
+  }
+
+  async deleteEntry(event: Event, entry: FileSystemEntry): Promise<void> {
+    event.stopPropagation();
+    await this.fs.deleteEntry(entry);
+    await this.loadEntries();
+  }
+
+  formatSize(size: number): string {
+    if (size === 0) return '—';
+    if (size < 1024) return size + ' B';
+    return (size / 1024).toFixed(1) + ' KB';
+  }
+}

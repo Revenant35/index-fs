@@ -1,0 +1,66 @@
+<div class="explorer-header">
+  <div class="breadcrumbs">
+    @for (crumb of breadcrumbs(); track crumb.path; let last = $last) {
+      @if (!last) {
+        <button mat-button (click)="navigateTo(crumb.path)">{{ crumb.name }}</button>
+        <mat-icon class="breadcrumb-separator">chevron_right</mat-icon>
+      } @else {
+        <button mat-button disabled>{{ crumb.name }}</button>
+      }
+    }
+  </div>
+  <div class="actions">
+    <button mat-button [matMenuTriggerFor]="createMenu">
+      <mat-icon>add</mat-icon>
+      New
+    </button>
+    <mat-menu #createMenu="matMenu">
+      <button mat-menu-item (click)="openCreateDialog('folder')">
+        <mat-icon>create_new_folder</mat-icon>
+        <span>Folder</span>
+      </button>
+      <button mat-menu-item (click)="openCreateDialog('file')">
+        <mat-icon>note_add</mat-icon>
+        <span>File</span>
+      </button>
+    </mat-menu>
+  </div>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+@if (entries().length === 0 && !loading()) {
+  <div class="empty-state">
+    <mat-icon>folder_open</mat-icon>
+    <p>This folder is empty</p>
+  </div>
+}
+
+<mat-nav-list>
+  @for (entry of entries(); track entry.id) {
+    <mat-list-item (click)="onEntryClick(entry)">
+      <mat-icon matListItemIcon>{{ entry.type === 'folder' ? 'folder' : 'insert_drive_file' }}</mat-icon>
+      <span matListItemTitle>{{ entry.name }}</span>
+      <span matListItemLine class="entry-meta">
+        {{ formatSize(entry.size) }}
+      </span>
+      <div matListItemMeta>
+        <button mat-icon-button [matMenuTriggerFor]="entryMenu" (click)="$event.stopPropagation()">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #entryMenu="matMenu">
+          <button mat-menu-item (click)="openRenameDialog($event, entry)">
+            <mat-icon>edit</mat-icon>
+            <span>Rename</span>
+          </button>
+          <button mat-menu-item (click)="deleteEntry($event, entry)">
+            <mat-icon>delete</mat-icon>
+            <span>Delete</span>
+          </button>
+        </mat-menu>
+      </div>
+    </mat-list-item>
+  }
+</mat-nav-list>
