@@ -14,7 +14,7 @@ export interface FileContentDialogData {
   selector: 'app-file-content-dialog',
   imports: [FormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule],
   templateUrl: './file-content-dialog.html',
-  styleUrl: './file-content-dialog.css',
+  styleUrl: './file-content-dialog.scss',
 })
 export class FileContentDialog {
   private dialogRef = inject(MatDialogRef<FileContentDialog>);

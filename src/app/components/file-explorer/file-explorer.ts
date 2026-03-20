@@ -15,7 +15,7 @@ import { RenameDialog } from '../dialogs/rename-dialog/rename-dialog';
   selector: 'app-file-explorer',
   imports: [MatButtonModule, MatIconModule, MatListModule, MatMenuModule, MatProgressBarModule],
   templateUrl: './file-explorer.html',
-  styleUrl: './file-explorer.css',
+  styleUrl: './file-explorer.scss',
 })
 export class FileExplorer implements OnInit, OnDestroy {
   private fs = inject(FileSystemService);

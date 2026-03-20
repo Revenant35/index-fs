@@ -8,7 +8,7 @@ import { FileSystemService } from './services/file-system.service';
   selector: 'app-root',
   imports: [MatToolbarModule, MatIconModule, FileExplorer],
   templateUrl: './app.html',
-  styleUrl: './app.css',
+  styleUrl: './app.scss',
 })
 export class App implements OnInit {
   private fs = inject(FileSystemService);
