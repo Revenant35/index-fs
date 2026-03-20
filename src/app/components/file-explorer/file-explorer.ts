@@ -7,6 +7,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { FileSystemService } from '../../services/file-system.service';
 import { FileSystemEntry } from '../../models/filesystem.models';
+import { ConfirmDialog } from '../dialogs/confirm-dialog/confirm-dialog';
 import { CreateDialog, CreateDialogResult } from '../dialogs/create-dialog/create-dialog';
 import { FileContentDialog } from '../dialogs/file-content-dialog/file-content-dialog';
 import { RenameDialog } from '../dialogs/rename-dialog/rename-dialog';
@@ -135,10 +136,24 @@ export class FileExplorer implements OnInit, OnDestroy {
     });
   }
 
-  async deleteEntry(event: Event, entry: FileSystemEntry): Promise<void> {
+  deleteEntry(event: Event, entry: FileSystemEntry): void {
     event.stopPropagation();
-    await this.fs.deleteEntry(entry);
-    await this.loadEntries();
+    const isFolder = entry.type === 'folder';
+    const ref = this.dialog.open(ConfirmDialog, {
+      width: '400px',
+      data: {
+        title: `Delete ${isFolder ? 'folder' : 'file'}`,
+        message: isFolder
+          ? `Delete "${entry.name}" and all its contents?`
+          : `Delete "${entry.name}"?`,
+      },
+    });
+
+    ref.afterClosed().subscribe(async (confirmed: boolean) => {
+      if (!confirmed) return;
+      await this.fs.deleteEntry(entry);
+      await this.loadEntries();
+    });
   }
 
   formatSize(entry: FileSystemEntry): string {
