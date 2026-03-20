@@ -163,6 +163,52 @@ export class FileExplorer implements OnInit, OnDestroy {
     });
   }
 
+  private static readonly DEVICON_MAP: Record<string, string> = {
+    ts: 'devicon-typescript-plain colored',
+    tsx: 'devicon-typescript-plain colored',
+    js: 'devicon-javascript-plain colored',
+    jsx: 'devicon-javascript-plain colored',
+    py: 'devicon-python-plain colored',
+    html: 'devicon-html5-plain colored',
+    css: 'devicon-css3-plain colored',
+    scss: 'devicon-sass-original colored',
+    sass: 'devicon-sass-original colored',
+    less: 'devicon-less-plain-wordmark colored',
+    json: 'devicon-json-plain colored',
+    md: 'devicon-markdown-original',
+    yml: 'devicon-yaml-plain colored',
+    yaml: 'devicon-yaml-plain colored',
+    rs: 'devicon-rust-original',
+    go: 'devicon-go-original-wordmark colored',
+    java: 'devicon-java-plain colored',
+    rb: 'devicon-ruby-plain colored',
+    php: 'devicon-php-plain colored',
+    swift: 'devicon-swift-plain colored',
+    kt: 'devicon-kotlin-plain colored',
+    c: 'devicon-c-plain colored',
+    cpp: 'devicon-cplusplus-plain colored',
+    cs: 'devicon-csharp-plain colored',
+    sh: 'devicon-bash-plain',
+    bash: 'devicon-bash-plain',
+    sql: 'devicon-azuresqldatabase-plain colored',
+    xml: 'devicon-xml-plain colored',
+    svg: 'devicon-svg-plain colored',
+    docker: 'devicon-docker-plain colored',
+    dockerfile: 'devicon-docker-plain colored',
+    git: 'devicon-git-plain colored',
+    npm: 'devicon-npm-original-wordmark colored',
+  };
+
+  fileIcon(entry: FileSystemEntry): string | null {
+    if (entry.type === 'folder') return null;
+    const ext = entry.name.split('.').pop()?.toLowerCase() ?? '';
+    const nameLC = entry.name.toLowerCase();
+    if (nameLC === 'dockerfile') return FileExplorer.DEVICON_MAP['docker'];
+    if (nameLC === '.gitignore') return FileExplorer.DEVICON_MAP['git'];
+    if (nameLC === 'package.json') return FileExplorer.DEVICON_MAP['npm'];
+    return FileExplorer.DEVICON_MAP[ext] ?? null;
+  }
+
   formatSize(entry: FileSystemEntry): string {
     if (entry.type === 'folder') return '';
     if (entry.size < 1024) return entry.size + ' B';

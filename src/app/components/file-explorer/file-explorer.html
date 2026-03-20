@@ -41,7 +41,11 @@
 <mat-nav-list>
   @for (entry of entries(); track entry.id) {
     <mat-list-item (click)="onEntryClick(entry)">
-      <mat-icon matListItemIcon>{{ entry.type === 'folder' ? 'folder' : 'insert_drive_file' }}</mat-icon>
+      @if (fileIcon(entry); as icon) {
+        <i matListItemIcon [class]="icon" class="devicon-item"></i>
+      } @else {
+        <mat-icon matListItemIcon>{{ entry.type === 'folder' ? 'folder' : 'insert_drive_file' }}</mat-icon>
+      }
       <span matListItemTitle>{{ entry.name }}</span>
       <span matListItemLine class="entry-meta">
         {{ formatSize(entry) }}
