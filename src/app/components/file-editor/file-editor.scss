@@ -1,35 +1,61 @@
-.full-width {
-  width: 100%;
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
-textarea {
+.editor-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.filename {
+  font-weight: 500;
+  font-size: 16px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.editor-content {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.code-textarea {
+  flex: 1;
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 16px;
   font-family: "JetBrains Mono", monospace;
   font-size: 13px;
   line-height: 1.5;
-}
-
-.dialog-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  box-sizing: border-box;
 }
 
 .code-preview {
   margin: 0;
   padding: 16px;
-  border-radius: 8px;
   overflow: auto;
-  max-height: 400px;
+  flex: 1;
   font-family: "JetBrains Mono", monospace;
   font-size: 13px;
   line-height: 1.5;
 }
 
 .markdown-preview {
-  padding: 8px 0;
+  padding: 16px;
   overflow: auto;
-  max-height: 400px;
+  flex: 1;
   line-height: 1.6;
 
   h1, h2, h3, h4, h5, h6 {

@@ -1,5 +1,8 @@
-<h2 mat-dialog-title class="dialog-title">
-  <span>{{ data.name }}</span>
+<div class="editor-header">
+  <button mat-icon-button (click)="close()">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <span class="filename">{{ entry().name }}</span>
   @if (hasPreview()) {
     <mat-button-toggle-group [value]="mode()" (change)="setMode($event.value)" hideSingleSelectionIndicator>
       <mat-button-toggle value="edit">
@@ -10,20 +13,23 @@
       </mat-button-toggle>
     </mat-button-toggle-group>
   }
-</h2>
-<mat-dialog-content>
+  <span class="spacer"></span>
+  <button mat-flat-button color="primary" (click)="save()">
+    <mat-icon>save</mat-icon>
+    Save
+  </button>
+</div>
+
+<div class="editor-content">
   @if (mode() === 'edit') {
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Content</mat-label>
-      <textarea matInput [ngModel]="content()" (ngModelChange)="content.set($event)" rows="16" cdkFocusInitial></textarea>
-    </mat-form-field>
+    <textarea
+      class="code-textarea"
+      [ngModel]="content()"
+      (ngModelChange)="content.set($event)"
+      spellcheck="false"></textarea>
   } @else if (isMarkdown()) {
     <div class="markdown-preview" #codeBlock></div>
   } @else {
     <pre class="code-preview"><code #codeBlock></code></pre>
   }
-</mat-dialog-content>
-<mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close>Cancel</button>
-  <button mat-flat-button color="primary" (click)="save()">Save</button>
-</mat-dialog-actions>
+</div>

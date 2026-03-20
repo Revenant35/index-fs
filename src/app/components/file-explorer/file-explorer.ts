@@ -14,12 +14,12 @@ import { FileSystemService } from '../../services/file-system.service';
 import { FileSystemEntry } from '../../models/filesystem.models';
 import { ConfirmDialog } from '../dialogs/confirm-dialog/confirm-dialog';
 import { CreateDialog, CreateDialogResult } from '../dialogs/create-dialog/create-dialog';
-import { FileContentDialog } from '../dialogs/file-content-dialog/file-content-dialog';
 import { RenameDialog } from '../dialogs/rename-dialog/rename-dialog';
+import { FileEditor } from '../file-editor/file-editor';
 
 @Component({
   selector: 'app-file-explorer',
-  imports: [DatePipe, FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatProgressBarModule],
+  imports: [DatePipe, FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatProgressBarModule, FileEditor],
   templateUrl: './file-explorer.html',
   styleUrl: './file-explorer.scss',
 })
@@ -37,6 +37,7 @@ export class FileExplorer implements OnInit, OnDestroy {
   searching = signal(false);
   clipboard = signal<FileSystemEntry | null>(null);
   clipboardOp = signal<'cut' | 'copy' | null>(null);
+  currentFile = signal<FileSystemEntry | null>(null);
 
   breadcrumbs = computed(() => {
     const path = this.currentPath();
@@ -63,9 +64,14 @@ export class FileExplorer implements OnInit, OnDestroy {
 
   private onPopState(): void {
     const path = this.readPathFromUrl();
-    if (path !== this.currentPath()) {
-      this.currentPath.set(path);
+    if (path.endsWith('/')) {
+      this.currentFile.set(null);
+      if (path !== this.currentPath()) {
+        this.currentPath.set(path);
+      }
       this.loadEntries();
+    } else {
+      this.currentPath.set(path);
     }
   }
 
@@ -84,6 +90,7 @@ export class FileExplorer implements OnInit, OnDestroy {
   }
 
   navigateTo(path: string): void {
+    this.currentFile.set(null);
     this.currentPath.set(path);
     history.pushState(null, '', path);
     this.loadEntries();
@@ -119,8 +126,8 @@ export class FileExplorer implements OnInit, OnDestroy {
       this.navigateTo(entry.path);
     } else {
       const parent = this.fs.getParentPath(entry.path);
-      this.navigateTo(parent);
-      this.openFileContentDialog(entry);
+      this.currentPath.set(parent);
+      this.openFile(entry);
     }
     this.clearSearch();
   }
@@ -129,22 +136,29 @@ export class FileExplorer implements OnInit, OnDestroy {
     if (entry.type === 'folder') {
       this.navigateTo(entry.path);
     } else {
-      this.openFileContentDialog(entry);
+      this.openFile(entry);
     }
   }
 
-  openFileContentDialog(entry: FileSystemEntry): void {
-    const ref = this.dialog.open(FileContentDialog, {
-      width: '600px',
-      data: { name: entry.name, content: entry.content ?? '' },
-    });
+  private openFile(entry: FileSystemEntry): void {
+    this.currentFile.set(entry);
+    const filePath = entry.path.endsWith('/') ? entry.path : entry.path.replace(/\/$/, '');
+    history.pushState(null, '', filePath);
+  }
 
-    ref.afterClosed().subscribe(async (content: string | undefined) => {
-      if (content === undefined) return;
-      await this.fs.updateFileContent(entry, content);
-      this.snackBar.open(`Saved "${entry.name}"`, undefined, { duration: 3000 });
-      await this.loadEntries();
-    });
+  async onFileSaved(content: string): Promise<void> {
+    const entry = this.currentFile();
+    if (!entry) return;
+    await this.fs.updateFileContent(entry, content);
+    this.snackBar.open(`Saved "${entry.name}"`, undefined, { duration: 3000 });
+    this.currentFile.set(null);
+    history.pushState(null, '', this.currentPath());
+    await this.loadEntries();
+  }
+
+  onFileClosed(): void {
+    this.currentFile.set(null);
+    history.back();
   }
 
   openCreateDialog(type: 'file' | 'folder'): void {

@@ -1,8 +1,7 @@
-import { Component, inject, signal, computed, ElementRef, viewChild, afterNextRender } from '@angular/core';
+import { Component, computed, ElementRef, EventEmitter, input, Output, signal, viewChild, afterNextRender } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -28,11 +27,7 @@ import 'prismjs/components/prism-kotlin';
 import 'prismjs/components/prism-c';
 import 'prismjs/components/prism-cpp';
 import 'prismjs/components/prism-csharp';
-
-export interface FileContentDialogData {
-  name: string;
-  content: string;
-}
+import { FileSystemEntry } from '../../models/filesystem.models';
 
 const EXT_TO_LANG: Record<string, string> = {
   ts: 'typescript',
@@ -65,30 +60,33 @@ const EXT_TO_LANG: Record<string, string> = {
 };
 
 @Component({
-  selector: 'app-file-content-dialog',
+  selector: 'app-file-editor',
   imports: [
-    FormsModule, MatDialogModule, MatButtonModule, MatButtonToggleModule,
+    FormsModule, MatButtonModule, MatButtonToggleModule,
     MatFormFieldModule, MatIconModule, MatInputModule,
   ],
-  templateUrl: './file-content-dialog.html',
-  styleUrl: './file-content-dialog.scss',
+  templateUrl: './file-editor.html',
+  styleUrl: './file-editor.scss',
 })
-export class FileContentDialog {
-  private dialogRef = inject(MatDialogRef<FileContentDialog>);
-  data: FileContentDialogData = inject(MAT_DIALOG_DATA);
+export class FileEditor {
+  entry = input.required<FileSystemEntry>();
+
+  @Output() closed = new EventEmitter<void>();
+  @Output() saved = new EventEmitter<string>();
 
   codeEl = viewChild<ElementRef>('codeBlock');
 
-  content = signal(this.data.content ?? '');
+  content = signal('');
   mode = signal<'edit' | 'preview'>('edit');
+  private initialized = false;
 
   language = computed(() => {
-    const ext = this.data.name.split('.').pop()?.toLowerCase() ?? '';
+    const ext = this.entry().name.split('.').pop()?.toLowerCase() ?? '';
     return EXT_TO_LANG[ext] ?? null;
   });
 
   isMarkdown = computed(() => {
-    const ext = this.data.name.split('.').pop()?.toLowerCase();
+    const ext = this.entry().name.split('.').pop()?.toLowerCase();
     return ext === 'md' || ext === 'markdown';
   });
 
@@ -105,7 +103,13 @@ export class FileContentDialog {
   });
 
   constructor() {
-    afterNextRender(() => this.updateHighlight());
+    afterNextRender(() => {
+      if (!this.initialized) {
+        this.content.set(this.entry().content ?? '');
+        this.initialized = true;
+      }
+      this.updateHighlight();
+    });
   }
 
   setMode(mode: 'edit' | 'preview'): void {
@@ -115,15 +119,19 @@ export class FileContentDialog {
     }
   }
 
+  save(): void {
+    this.saved.emit(this.content());
+  }
+
+  close(): void {
+    this.closed.emit();
+  }
+
   private updateHighlight(): void {
     const el = this.codeEl()?.nativeElement;
     if (el) {
       el.innerHTML = this.previewHtml();
     }
-  }
-
-  save(): void {
-    this.dialogRef.close(this.content());
   }
 
   private escapeHtml(text: string): string {

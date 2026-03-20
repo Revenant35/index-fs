@@ -1,3 +1,10 @@
+@if (currentFile(); as file) {
+  <app-file-editor
+    [entry]="file"
+    (saved)="onFileSaved($event)"
+    (closed)="onFileClosed()" />
+} @else {
+
 <div class="explorer-header">
   <div class="breadcrumbs">
     @for (crumb of breadcrumbs(); track crumb.path; let last = $last) {
@@ -115,5 +122,7 @@
     </mat-list-item>
   }
 </mat-nav-list>
+
+}
 
 }
