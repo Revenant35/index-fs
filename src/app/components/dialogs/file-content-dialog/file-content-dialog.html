@@ -1,9 +1,25 @@
-<h2 mat-dialog-title>{{ data.name }}</h2>
+<h2 mat-dialog-title class="dialog-title">
+  <span>{{ data.name }}</span>
+  @if (language()) {
+    <mat-button-toggle-group [value]="mode()" (change)="setMode($event.value)" hideSingleSelectionIndicator>
+      <mat-button-toggle value="edit">
+        <mat-icon>edit</mat-icon>
+      </mat-button-toggle>
+      <mat-button-toggle value="preview">
+        <mat-icon>code</mat-icon>
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+  }
+</h2>
 <mat-dialog-content>
-  <mat-form-field appearance="outline" class="full-width">
-    <mat-label>Content</mat-label>
-    <textarea matInput [(ngModel)]="content" rows="12" cdkFocusInitial></textarea>
-  </mat-form-field>
+  @if (mode() === 'edit') {
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Content</mat-label>
+      <textarea matInput [ngModel]="content()" (ngModelChange)="content.set($event)" rows="16" cdkFocusInitial></textarea>
+    </mat-form-field>
+  } @else {
+    <pre class="code-preview"><code #codeBlock></code></pre>
+  }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>Cancel</button>

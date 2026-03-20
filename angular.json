@@ -30,7 +30,11 @@
               }
             ],
             "styles": [
+              "node_modules/prismjs/themes/prism-tomorrow.css",
               "src/styles.scss"
+            ],
+            "allowedCommonJsDependencies": [
+              "prismjs"
             ]
           },
           "configurations": {
