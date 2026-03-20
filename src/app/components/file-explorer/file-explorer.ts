@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,7 +16,7 @@ import { RenameDialog } from '../dialogs/rename-dialog/rename-dialog';
 
 @Component({
   selector: 'app-file-explorer',
-  imports: [MatButtonModule, MatIconModule, MatListModule, MatMenuModule, MatProgressBarModule],
+  imports: [DatePipe, MatButtonModule, MatIconModule, MatListModule, MatMenuModule, MatProgressBarModule],
   templateUrl: './file-explorer.html',
   styleUrl: './file-explorer.scss',
 })

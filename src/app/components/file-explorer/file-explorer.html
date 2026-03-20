@@ -48,6 +48,8 @@
       }
       <span matListItemTitle>{{ entry.name }}</span>
       <span matListItemLine class="entry-meta">
+        {{ entry.modifiedAt | date:'MMM d, y, h:mm a' }}
+        @if (formatSize(entry)) { · }
         {{ formatSize(entry) }}
       </span>
       <div matListItemMeta>
