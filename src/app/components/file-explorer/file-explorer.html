@@ -22,6 +22,9 @@
         </button>
       }
     </mat-form-field>
+    <button mat-icon-button (click)="pasteEntry()" [disabled]="!clipboard()">
+      <mat-icon>content_paste</mat-icon>
+    </button>
     <button mat-button [matMenuTriggerFor]="createMenu">
       <mat-icon>add</mat-icon>
       New
@@ -91,6 +94,14 @@
           <mat-icon>more_vert</mat-icon>
         </button>
         <mat-menu #entryMenu="matMenu">
+          <button mat-menu-item (click)="cutEntry($event, entry)">
+            <mat-icon>content_cut</mat-icon>
+            <span>Cut</span>
+          </button>
+          <button mat-menu-item (click)="copyEntry($event, entry)">
+            <mat-icon>content_copy</mat-icon>
+            <span>Copy</span>
+          </button>
           <button mat-menu-item (click)="openRenameDialog($event, entry)">
             <mat-icon>edit</mat-icon>
             <span>Rename</span>

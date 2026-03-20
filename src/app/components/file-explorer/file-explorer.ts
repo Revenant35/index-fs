@@ -35,6 +35,8 @@ export class FileExplorer implements OnInit, OnDestroy {
   searchQuery = signal('');
   searchResults = signal<FileSystemEntry[]>([]);
   searching = signal(false);
+  clipboard = signal<FileSystemEntry | null>(null);
+  clipboardOp = signal<'cut' | 'copy' | null>(null);
 
   breadcrumbs = computed(() => {
     const path = this.currentPath();
@@ -198,6 +200,46 @@ export class FileExplorer implements OnInit, OnDestroy {
       this.snackBar.open(`Deleted "${entry.name}"`, undefined, { duration: 3000 });
       await this.loadEntries();
     });
+  }
+
+  cutEntry(event: Event, entry: FileSystemEntry): void {
+    event.stopPropagation();
+    this.clipboard.set(entry);
+    this.clipboardOp.set('cut');
+    this.snackBar.open(`Cut "${entry.name}"`, undefined, { duration: 3000 });
+  }
+
+  copyEntry(event: Event, entry: FileSystemEntry): void {
+    event.stopPropagation();
+    this.clipboard.set(entry);
+    this.clipboardOp.set('copy');
+    this.snackBar.open(`Copied "${entry.name}"`, undefined, { duration: 3000 });
+  }
+
+  async pasteEntry(): Promise<void> {
+    const entry = this.clipboard();
+    const op = this.clipboardOp();
+    if (!entry || !op) return;
+
+    try {
+      if (op === 'cut') {
+        const currentParent = this.fs.getParentPath(entry.type === 'folder' ? entry.path : entry.path);
+        if (currentParent === this.currentPath()) {
+          this.snackBar.open('Already in the same folder', undefined, { duration: 3000 });
+          return;
+        }
+        await this.fs.moveEntry(entry, this.currentPath());
+        this.clipboard.set(null);
+        this.clipboardOp.set(null);
+        this.snackBar.open(`Moved "${entry.name}"`, undefined, { duration: 3000 });
+      } else {
+        await this.fs.copyEntry(entry, this.currentPath());
+        this.snackBar.open(`Pasted copy of "${entry.name}"`, undefined, { duration: 3000 });
+      }
+      await this.loadEntries();
+    } catch (e: any) {
+      this.snackBar.open(e.message, undefined, { duration: 3000 });
+    }
   }
 
   private static readonly DEVICON_MAP: Record<string, string> = {

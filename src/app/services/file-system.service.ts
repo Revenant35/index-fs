@@ -92,6 +92,88 @@ export class FileSystemService {
     }
   }
 
+  async moveEntry(entry: FileSystemEntry, destPath: string): Promise<void> {
+    if (entry.type === 'folder' && destPath.startsWith(entry.path)) {
+      throw new Error('Cannot move a folder into itself');
+    }
+
+    const newName = entry.name;
+
+    if (entry.type === 'folder') {
+      const oldPath = entry.path;
+      const newPath = destPath + newName + '/';
+      const existing = await this.db.getByPath(newPath);
+      if (existing) throw new Error(`"${newName}" already exists in the destination`);
+
+      const descendants = await this.db.getByPathPrefix(oldPath);
+      for (const desc of descendants) {
+        desc.path = desc.path.replace(oldPath, newPath);
+        if (desc.id === entry.id) desc.name = newName;
+        desc.modifiedAt = new Date();
+        await this.db.put(desc);
+      }
+    } else {
+      const newPath = destPath + newName;
+      const existing = await this.db.getByPath(newPath);
+      if (existing) throw new Error(`"${newName}" already exists in the destination`);
+
+      entry.path = newPath;
+      entry.modifiedAt = new Date();
+      await this.db.put(entry);
+    }
+  }
+
+  async copyEntry(entry: FileSystemEntry, destPath: string): Promise<void> {
+    if (entry.type === 'folder' && destPath.startsWith(entry.path)) {
+      throw new Error('Cannot copy a folder into itself');
+    }
+
+    const now = new Date();
+
+    if (entry.type === 'folder') {
+      const oldPath = entry.path;
+      let newName = entry.name;
+      while (await this.db.getByPath(destPath + newName + '/')) {
+        newName += ' (copy)';
+      }
+      const newPath = destPath + newName + '/';
+
+      const descendants = await this.db.getByPathPrefix(oldPath);
+      for (const desc of descendants) {
+        const copy: FileSystemEntry = {
+          path: desc.path.replace(oldPath, newPath),
+          name: desc.id === entry.id ? newName : desc.name,
+          type: desc.type,
+          size: desc.size,
+          content: desc.content,
+          createdAt: now,
+          modifiedAt: now,
+        };
+        await this.db.put(copy);
+      }
+    } else {
+      let newName = entry.name;
+      while (await this.db.getByPath(destPath + newName)) {
+        const dotIdx = newName.lastIndexOf('.');
+        if (dotIdx > 0) {
+          newName = newName.slice(0, dotIdx) + ' (copy)' + newName.slice(dotIdx);
+        } else {
+          newName += ' (copy)';
+        }
+      }
+
+      await this.db.put({
+        path: destPath + newName,
+        name: newName,
+        type: 'file',
+        content: entry.content,
+        size: entry.size,
+        createdAt: now,
+        modifiedAt: now,
+      });
+    }
+  }
+
   async updateFileContent(entry: FileSystemEntry, content: string): Promise<void> {
     entry.content = content;
     entry.size = new Blob([content]).size;
