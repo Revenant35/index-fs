@@ -1,0 +1,17 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: mat.$azure-palette,
+    typography: (
+      plain-family: '"JetBrains Mono", monospace',
+      brand-family: '"JetBrains Mono", monospace',
+    ),
+    density: 0,
+  ));
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
