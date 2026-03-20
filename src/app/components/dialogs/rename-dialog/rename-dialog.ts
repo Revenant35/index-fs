@@ -13,6 +13,7 @@ export interface RenameDialogData {
   selector: 'app-rename-dialog',
   imports: [FormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule],
   templateUrl: './rename-dialog.html',
+  styleUrl: './rename-dialog.scss',
 })
 export class RenameDialog {
   private dialogRef = inject(MatDialogRef<RenameDialog>);

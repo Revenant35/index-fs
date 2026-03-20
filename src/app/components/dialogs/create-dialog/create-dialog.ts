@@ -18,6 +18,7 @@ export interface CreateDialogResult {
   selector: 'app-create-dialog',
   imports: [FormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule],
   templateUrl: './create-dialog.html',
+  styleUrl: './create-dialog.scss',
 })
 export class CreateDialog {
   private dialogRef = inject(MatDialogRef<CreateDialog>);

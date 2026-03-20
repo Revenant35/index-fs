@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, EventEmitter, input, Output, signal, viewChild, afterNextRender } from '@angular/core';
+import { Component, computed, ElementRef, output, input, signal, viewChild, afterNextRender } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -71,8 +71,8 @@ const EXT_TO_LANG: Record<string, string> = {
 export class FileEditor {
   entry = input.required<FileSystemEntry>();
 
-  @Output() closed = new EventEmitter<void>();
-  @Output() saved = new EventEmitter<string>();
+  closed = output<void>();
+  saved = output<string>();
 
   codeEl = viewChild<ElementRef>('codeBlock');
 
