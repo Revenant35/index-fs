@@ -6,6 +6,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { marked } from 'marked';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-typescript';
 import 'prismjs/components/prism-javascript';
@@ -86,8 +87,18 @@ export class FileContentDialog {
     return EXT_TO_LANG[ext] ?? null;
   });
 
-  highlightedHtml = computed(() => {
+  isMarkdown = computed(() => {
+    const ext = this.data.name.split('.').pop()?.toLowerCase();
+    return ext === 'md' || ext === 'markdown';
+  });
+
+  hasPreview = computed(() => this.isMarkdown() || !!this.language());
+
+  previewHtml = computed(() => {
     const text = this.content();
+    if (this.isMarkdown()) {
+      return marked.parse(text, { async: false }) as string;
+    }
     const lang = this.language();
     if (!lang || !Prism.languages[lang]) return this.escapeHtml(text);
     return Prism.highlight(text, Prism.languages[lang], lang);
@@ -107,7 +118,7 @@ export class FileContentDialog {
   private updateHighlight(): void {
     const el = this.codeEl()?.nativeElement;
     if (el) {
-      el.innerHTML = this.highlightedHtml();
+      el.innerHTML = this.previewHtml();
     }
   }
 
