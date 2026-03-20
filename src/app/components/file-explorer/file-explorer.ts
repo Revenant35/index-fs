@@ -1,8 +1,11 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -16,7 +19,7 @@ import { RenameDialog } from '../dialogs/rename-dialog/rename-dialog';
 
 @Component({
   selector: 'app-file-explorer',
-  imports: [DatePipe, MatButtonModule, MatIconModule, MatListModule, MatMenuModule, MatProgressBarModule],
+  imports: [DatePipe, FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatProgressBarModule],
   templateUrl: './file-explorer.html',
   styleUrl: './file-explorer.scss',
 })
@@ -29,6 +32,9 @@ export class FileExplorer implements OnInit, OnDestroy {
   currentPath = signal(this.readPathFromUrl());
   entries = signal<FileSystemEntry[]>([]);
   loading = signal(false);
+  searchQuery = signal('');
+  searchResults = signal<FileSystemEntry[]>([]);
+  searching = signal(false);
 
   breadcrumbs = computed(() => {
     const path = this.currentPath();
@@ -85,6 +91,36 @@ export class FileExplorer implements OnInit, OnDestroy {
     const decoded = decodeURIComponent(window.location.pathname);
     if (decoded === '' || decoded === '/') return '/';
     return decoded.endsWith('/') ? decoded : decoded + '/';
+  }
+
+  async onSearch(query: string): Promise<void> {
+    this.searchQuery.set(query);
+    if (!query.trim()) {
+      this.searchResults.set([]);
+      this.searching.set(false);
+      return;
+    }
+    this.searching.set(true);
+    const results = await this.fs.search(query.trim());
+    results.sort((a, b) => a.name.localeCompare(b.name));
+    this.searchResults.set(results);
+  }
+
+  clearSearch(): void {
+    this.searchQuery.set('');
+    this.searchResults.set([]);
+    this.searching.set(false);
+  }
+
+  onSearchResultClick(entry: FileSystemEntry): void {
+    if (entry.type === 'folder') {
+      this.navigateTo(entry.path);
+    } else {
+      const parent = this.fs.getParentPath(entry.path);
+      this.navigateTo(parent);
+      this.openFileContentDialog(entry);
+    }
+    this.clearSearch();
   }
 
   onEntryClick(entry: FileSystemEntry): void {

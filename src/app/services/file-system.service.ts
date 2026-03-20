@@ -99,6 +99,12 @@ export class FileSystemService {
     await this.db.put(entry);
   }
 
+  async search(query: string): Promise<FileSystemEntry[]> {
+    const all = await this.db.getAll();
+    const lower = query.toLowerCase();
+    return all.filter(e => e.path !== '/' && e.name.toLowerCase().includes(lower));
+  }
+
   getParentPath(path: string): string {
     const cleaned = path.endsWith('/') ? path.slice(0, -1) : path;
     const lastSlash = cleaned.lastIndexOf('/');

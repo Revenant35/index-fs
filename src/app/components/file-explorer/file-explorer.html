@@ -10,6 +10,18 @@
     }
   </div>
   <div class="actions">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput
+        placeholder="Search files..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearch($event)" />
+      @if (searchQuery()) {
+        <button matSuffix mat-icon-button (click)="clearSearch()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
     <button mat-button [matMenuTriggerFor]="createMenu">
       <mat-icon>add</mat-icon>
       New
@@ -30,6 +42,28 @@
 @if (loading()) {
   <mat-progress-bar mode="indeterminate"></mat-progress-bar>
 }
+
+@if (searching()) {
+  @if (searchResults().length === 0) {
+    <div class="empty-state">
+      <mat-icon>search_off</mat-icon>
+      <p>No results found</p>
+    </div>
+  }
+  <mat-nav-list>
+    @for (entry of searchResults(); track entry.id) {
+      <mat-list-item (click)="onSearchResultClick(entry)">
+        @if (fileIcon(entry); as icon) {
+          <i matListItemIcon [class]="icon" class="devicon-item"></i>
+        } @else {
+          <mat-icon matListItemIcon>{{ entry.type === 'folder' ? 'folder' : 'insert_drive_file' }}</mat-icon>
+        }
+        <span matListItemTitle>{{ entry.name }}</span>
+        <span matListItemLine class="entry-meta">{{ entry.path }}</span>
+      </mat-list-item>
+    }
+  </mat-nav-list>
+} @else {
 
 @if (entries().length === 0 && !loading()) {
   <div class="empty-state">
@@ -70,3 +104,5 @@
     </mat-list-item>
   }
 </mat-nav-list>
+
+}
