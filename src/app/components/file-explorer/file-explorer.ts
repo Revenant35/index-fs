@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { FileSystemService } from '../../services/file-system.service';
 import { FileSystemEntry } from '../../models/filesystem.models';
 import { ConfirmDialog } from '../dialogs/confirm-dialog/confirm-dialog';
@@ -21,6 +22,7 @@ import { RenameDialog } from '../dialogs/rename-dialog/rename-dialog';
 export class FileExplorer implements OnInit, OnDestroy {
   private fs = inject(FileSystemService);
   private dialog = inject(MatDialog);
+  private snackBar = inject(MatSnackBar);
   private popstateHandler = () => this.onPopState();
 
   currentPath = signal(this.readPathFromUrl());
@@ -101,6 +103,7 @@ export class FileExplorer implements OnInit, OnDestroy {
     ref.afterClosed().subscribe(async (content: string | undefined) => {
       if (content === undefined) return;
       await this.fs.updateFileContent(entry, content);
+      this.snackBar.open(`Saved "${entry.name}"`, undefined, { duration: 3000 });
       await this.loadEntries();
     });
   }
@@ -118,6 +121,7 @@ export class FileExplorer implements OnInit, OnDestroy {
       } else {
         await this.fs.createFile(this.currentPath(), result.name, result.content ?? '');
       }
+      this.snackBar.open(`Created ${type} "${result.name}"`, undefined, { duration: 3000 });
       await this.loadEntries();
     });
   }
@@ -131,7 +135,9 @@ export class FileExplorer implements OnInit, OnDestroy {
 
     ref.afterClosed().subscribe(async (newName: string | undefined) => {
       if (!newName || newName === entry.name) return;
+      const oldName = entry.name;
       await this.fs.renameEntry(entry, newName);
+      this.snackBar.open(`Renamed "${oldName}" to "${newName}"`, undefined, { duration: 3000 });
       await this.loadEntries();
     });
   }
@@ -152,6 +158,7 @@ export class FileExplorer implements OnInit, OnDestroy {
     ref.afterClosed().subscribe(async (confirmed: boolean) => {
       if (!confirmed) return;
       await this.fs.deleteEntry(entry);
+      this.snackBar.open(`Deleted "${entry.name}"`, undefined, { duration: 3000 });
       await this.loadEntries();
     });
   }
