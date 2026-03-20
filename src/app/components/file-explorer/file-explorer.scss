@@ -10,55 +10,7 @@
   border-bottom: 1px solid #e0e0e0;
 }
 
-.breadcrumbs {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.breadcrumb-separator {
-  font-size: 18px;
-  height: 18px;
-  width: 18px;
-  color: #999;
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 64px 16px;
-  color: #999;
-}
-
-.empty-state mat-icon {
-  font-size: 64px;
-  height: 64px;
-  width: 64px;
-  margin-bottom: 16px;
-}
-
-.entry-meta {
-  color: #888;
-  font-size: 12px;
-}
-
-.search-field {
-  width: 220px;
-  margin-right: 8px;
-}
-
 .actions {
   display: flex;
   align-items: center;
-}
-
-.devicon-item {
-  font-size: 24px;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }

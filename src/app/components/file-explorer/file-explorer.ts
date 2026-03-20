@@ -1,12 +1,7 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -16,10 +11,13 @@ import { ConfirmDialog } from '../dialogs/confirm-dialog/confirm-dialog';
 import { CreateDialog, CreateDialogResult } from '../dialogs/create-dialog/create-dialog';
 import { RenameDialog } from '../dialogs/rename-dialog/rename-dialog';
 import { FileEditor } from '../file-editor/file-editor';
+import { BreadcrumbNav } from './breadcrumb-nav/breadcrumb-nav';
+import { SearchBar } from './search-bar/search-bar';
+import { EntryList } from './entry-list/entry-list';
 
 @Component({
   selector: 'app-file-explorer',
-  imports: [DatePipe, FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatProgressBarModule, FileEditor],
+  imports: [MatButtonModule, MatIconModule, MatMenuModule, MatProgressBarModule, FileEditor, BreadcrumbNav, SearchBar, EntryList],
   templateUrl: './file-explorer.html',
   styleUrl: './file-explorer.scss',
 })
@@ -256,61 +254,5 @@ export class FileExplorer implements OnInit, OnDestroy {
     } catch (e: any) {
       this.snackBar.open(e.message, undefined, { duration: 3000 });
     }
-  }
-
-  private static readonly DEVICON_MAP: Record<string, string> = {
-    ts: 'devicon-typescript-plain colored',
-    tsx: 'devicon-typescript-plain colored',
-    js: 'devicon-javascript-plain colored',
-    jsx: 'devicon-javascript-plain colored',
-    py: 'devicon-python-plain colored',
-    html: 'devicon-html5-plain colored',
-    css: 'devicon-css3-plain colored',
-    scss: 'devicon-sass-original colored',
-    sass: 'devicon-sass-original colored',
-    less: 'devicon-less-plain-wordmark colored',
-    json: 'devicon-json-plain colored',
-    md: 'devicon-markdown-original',
-    yml: 'devicon-yaml-plain colored',
-    yaml: 'devicon-yaml-plain colored',
-    rs: 'devicon-rust-original',
-    go: 'devicon-go-original-wordmark colored',
-    java: 'devicon-java-plain colored',
-    rb: 'devicon-ruby-plain colored',
-    php: 'devicon-php-plain colored',
-    swift: 'devicon-swift-plain colored',
-    kt: 'devicon-kotlin-plain colored',
-    c: 'devicon-c-plain colored',
-    cpp: 'devicon-cplusplus-plain colored',
-    cs: 'devicon-csharp-plain colored',
-    sh: 'devicon-bash-plain',
-    bash: 'devicon-bash-plain',
-    sql: 'devicon-azuresqldatabase-plain colored',
-    xml: 'devicon-xml-plain colored',
-    svg: 'devicon-svg-plain colored',
-    docker: 'devicon-docker-plain colored',
-    dockerfile: 'devicon-docker-plain colored',
-    git: 'devicon-git-plain colored',
-    npm: 'devicon-npm-original-wordmark colored',
-  };
-
-  fileIcon(entry: FileSystemEntry): string | null {
-    if (entry.type === 'folder') return null;
-    const ext = entry.name.split('.').pop()?.toLowerCase() ?? '';
-    const nameLC = entry.name.toLowerCase();
-    if (nameLC === 'dockerfile') return FileExplorer.DEVICON_MAP['docker'];
-    if (nameLC === '.gitignore') return FileExplorer.DEVICON_MAP['git'];
-    if (nameLC === 'package.json') return FileExplorer.DEVICON_MAP['npm'];
-    return FileExplorer.DEVICON_MAP[ext] ?? null;
-  }
-
-  folderIcon(entry: FileSystemEntry): string {
-    return this.emptyFolders().has(entry.path) ? 'folder_open' : 'folder';
-  }
-
-  formatSize(entry: FileSystemEntry): string {
-    if (entry.type === 'folder') return '';
-    if (entry.size < 1024) return entry.size + ' B';
-    return (entry.size / 1024).toFixed(1) + ' KB';
   }
 }

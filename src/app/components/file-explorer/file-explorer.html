@@ -6,29 +6,14 @@
 } @else {
 
 <div class="explorer-header">
-  <div class="breadcrumbs">
-    @for (crumb of breadcrumbs(); track crumb.path; let last = $last) {
-      @if (!last) {
-        <button mat-button (click)="navigateTo(crumb.path)">{{ crumb.name }}</button>
-        <mat-icon class="breadcrumb-separator">chevron_right</mat-icon>
-      } @else {
-        <button mat-button disabled>{{ crumb.name }}</button>
-      }
-    }
-  </div>
+  <app-breadcrumb-nav
+    [breadcrumbs]="breadcrumbs()"
+    (navigate)="navigateTo($event)" />
   <div class="actions">
-    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
-      <mat-icon matPrefix>search</mat-icon>
-      <input matInput
-        placeholder="Search files..."
-        [ngModel]="searchQuery()"
-        (ngModelChange)="onSearch($event)" />
-      @if (searchQuery()) {
-        <button matSuffix mat-icon-button (click)="clearSearch()">
-          <mat-icon>close</mat-icon>
-        </button>
-      }
-    </mat-form-field>
+    <app-search-bar
+      [query]="searchQuery()"
+      (queryChange)="onSearch($event)"
+      (cleared)="clearSearch()" />
     <button mat-icon-button (click)="pasteEntry()" [disabled]="!clipboard()">
       <mat-icon>content_paste</mat-icon>
     </button>
@@ -54,75 +39,21 @@
 }
 
 @if (searching()) {
-  @if (searchResults().length === 0) {
-    <div class="empty-state">
-      <mat-icon>search_off</mat-icon>
-      <p>No results found</p>
-    </div>
-  }
-  <mat-nav-list>
-    @for (entry of searchResults(); track entry.id) {
-      <mat-list-item (click)="onSearchResultClick(entry)">
-        @if (fileIcon(entry); as icon) {
-          <i matListItemIcon [class]="icon" class="devicon-item"></i>
-        } @else {
-          <mat-icon matListItemIcon>{{ entry.type === 'folder' ? folderIcon(entry) : 'insert_drive_file' }}</mat-icon>
-        }
-        <span matListItemTitle>{{ entry.name }}</span>
-        <span matListItemLine class="entry-meta">{{ entry.path }}</span>
-      </mat-list-item>
-    }
-  </mat-nav-list>
+  <app-entry-list
+    [entries]="searchResults()"
+    [searchMode]="true"
+    (entryClick)="onSearchResultClick($event)" />
 } @else {
-
-@if (entries().length === 0 && !loading()) {
-  <div class="empty-state">
-    <mat-icon>folder_open</mat-icon>
-    <p>This folder is empty</p>
-  </div>
-}
-
-<mat-nav-list>
-  @for (entry of entries(); track entry.id) {
-    <mat-list-item (click)="onEntryClick(entry)">
-      @if (fileIcon(entry); as icon) {
-        <i matListItemIcon [class]="icon" class="devicon-item"></i>
-      } @else {
-        <mat-icon matListItemIcon>{{ entry.type === 'folder' ? folderIcon(entry) : 'insert_drive_file' }}</mat-icon>
-      }
-      <span matListItemTitle>{{ entry.name }}</span>
-      <span matListItemLine class="entry-meta">
-        {{ entry.modifiedAt | date:'MMM d, y, h:mm a' }}
-        @if (formatSize(entry)) { · }
-        {{ formatSize(entry) }}
-      </span>
-      <div matListItemMeta>
-        <button mat-icon-button [matMenuTriggerFor]="entryMenu" (click)="$event.stopPropagation()">
-          <mat-icon>more_vert</mat-icon>
-        </button>
-        <mat-menu #entryMenu="matMenu">
-          <button mat-menu-item (click)="cutEntry($event, entry)">
-            <mat-icon>content_cut</mat-icon>
-            <span>Cut</span>
-          </button>
-          <button mat-menu-item (click)="copyEntry($event, entry)">
-            <mat-icon>content_copy</mat-icon>
-            <span>Copy</span>
-          </button>
-          <button mat-menu-item (click)="openRenameDialog($event, entry)">
-            <mat-icon>edit</mat-icon>
-            <span>Rename</span>
-          </button>
-          <button mat-menu-item (click)="deleteEntry($event, entry)">
-            <mat-icon>delete</mat-icon>
-            <span>Delete</span>
-          </button>
-        </mat-menu>
-      </div>
-    </mat-list-item>
+  @if (!loading()) {
+    <app-entry-list
+      [entries]="entries()"
+      [emptyFolders]="emptyFolders()"
+      (entryClick)="onEntryClick($event)"
+      (entryCut)="cutEntry($event.event, $event.entry)"
+      (entryCopy)="copyEntry($event.event, $event.entry)"
+      (entryRename)="openRenameDialog($event.event, $event.entry)"
+      (entryDelete)="deleteEntry($event.event, $event.entry)" />
   }
-</mat-nav-list>
-
 }
 
 }
