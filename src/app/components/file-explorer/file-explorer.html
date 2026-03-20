@@ -11,9 +11,8 @@
     (navigate)="navigateTo($event)" />
   <div class="actions">
     <app-search-bar
-      [query]="searchQuery()"
-      (queryChange)="onSearch($event)"
-      (cleared)="clearSearch()" />
+      [value]="searchQuery()"
+      (valueChange)="onSearch($event)" />
     <button mat-icon-button (click)="pasteEntry()" [disabled]="!clipboard()">
       <mat-icon>content_paste</mat-icon>
     </button>

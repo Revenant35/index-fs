@@ -115,12 +115,6 @@ export class FileExplorer implements OnInit, OnDestroy {
     this.searchResults.set(results);
   }
 
-  clearSearch(): void {
-    this.searchQuery.set('');
-    this.searchResults.set([]);
-    this.searching.set(false);
-  }
-
   onSearchResultClick(entry: FileSystemEntry): void {
     if (entry.type === 'folder') {
       this.navigateTo(entry.path);
@@ -129,7 +123,8 @@ export class FileExplorer implements OnInit, OnDestroy {
       this.currentPath.set(parent);
       this.openFile(entry);
     }
-    this.clearSearch();
+    this.searchQuery.set('');
+    this.searching.set(false);
   }
 
   onEntryClick(entry: FileSystemEntry): void {

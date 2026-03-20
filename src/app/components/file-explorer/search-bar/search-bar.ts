@@ -1,9 +1,10 @@
-import { Component, input, output } from '@angular/core';
+import { Component, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { FormValueControl } from '@angular/forms/signals';
 
 @Component({
   selector: 'app-search-bar',
@@ -11,9 +12,10 @@ import { MatInputModule } from '@angular/material/input';
   templateUrl: './search-bar.html',
   styleUrl: './search-bar.scss',
 })
-export class SearchBar {
-  query = input('');
+export class SearchBar implements FormValueControl<string> {
+  value = model('');
 
-  queryChange = output<string>();
-  cleared = output<void>();
+  protected clear() {
+    this.value.set('');
+  }
 }

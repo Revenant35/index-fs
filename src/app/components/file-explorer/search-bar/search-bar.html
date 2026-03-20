@@ -2,10 +2,9 @@
   <mat-icon matPrefix>search</mat-icon>
   <input matInput
     placeholder="Search files..."
-    [ngModel]="query()"
-    (ngModelChange)="queryChange.emit($event)" />
-  @if (query()) {
-    <button matSuffix mat-icon-button (click)="cleared.emit()">
+    [(ngModel)]="value" />
+  @if (value()) {
+    <button matSuffix mat-icon-button (click)="clear()">
       <mat-icon>close</mat-icon>
     </button>
   }
