@@ -2,16 +2,10 @@
 <mat-dialog-content>
   <mat-form-field appearance="outline" class="full-width">
     <mat-label>Name</mat-label>
-    <input matInput [(ngModel)]="name" (keyup.enter)="submit()" cdkFocusInitial />
+    <input matInput [formField]="form.name" (keyup.enter)="submit()" cdkFocusInitial />
   </mat-form-field>
-  @if (data.type === 'file') {
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Content</mat-label>
-      <textarea matInput [(ngModel)]="content" rows="4"></textarea>
-    </mat-form-field>
-  }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>Cancel</button>
-  <button mat-flat-button color="primary" (click)="submit()" [disabled]="!name.trim()">Create</button>
+  <button mat-flat-button color="primary" (click)="submit()" [disabled]="!form().valid()">Create</button>
 </mat-dialog-actions>

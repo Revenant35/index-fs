@@ -188,9 +188,13 @@ export class FileExplorer implements OnInit, OnDestroy {
       if (type === 'folder') {
         await this.fs.createFolder(this.currentPath(), result.name);
       } else {
-        await this.fs.createFile(this.currentPath(), result.name, result.content ?? '');
+        const entry = await this.fs.createFile(this.currentPath(), result.name);
+        this.snackBar.open(`Created file "${result.name}"`, undefined, { duration: 3000 });
+        await this.loadEntries();
+        this.openFile(entry);
+        return;
       }
-      this.snackBar.open(`Created ${type} "${result.name}"`, undefined, { duration: 3000 });
+      this.snackBar.open(`Created folder "${result.name}"`, undefined, { duration: 3000 });
       await this.loadEntries();
     });
   }

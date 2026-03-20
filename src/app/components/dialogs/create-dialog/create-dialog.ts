@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { form, FormField, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -11,28 +11,30 @@ export interface CreateDialogData {
 
 export interface CreateDialogResult {
   name: string;
-  content?: string;
 }
 
 @Component({
   selector: 'app-create-dialog',
-  imports: [FormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule],
+  imports: [MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, FormField],
   templateUrl: './create-dialog.html',
   styleUrl: './create-dialog.scss',
 })
 export class CreateDialog {
   private dialogRef = inject(MatDialogRef<CreateDialog>);
-  data: CreateDialogData = inject(MAT_DIALOG_DATA);
+  public data = inject<CreateDialogData>(MAT_DIALOG_DATA);
 
-  name = '';
-  content = '';
+  private readonly model = signal({ name: '' });
+  protected readonly form = form(this.model, (p) => {
+    required(p.name);
+  });
 
-  submit(): void {
-    if (!this.name.trim()) return;
-    const result: CreateDialogResult = { name: this.name.trim() };
-    if (this.data.type === 'file') {
-      result.content = this.content;
+  protected submit(): void {
+    if (!this.form().valid()) {
+      return;
     }
-    this.dialogRef.close(result);
+
+    const name = this.model().name.trim();
+    if (!name) return;
+    this.dialogRef.close({ name } satisfies CreateDialogResult);
   }
 }
