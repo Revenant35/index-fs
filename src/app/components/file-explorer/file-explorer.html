@@ -66,7 +66,7 @@
         @if (fileIcon(entry); as icon) {
           <i matListItemIcon [class]="icon" class="devicon-item"></i>
         } @else {
-          <mat-icon matListItemIcon>{{ entry.type === 'folder' ? 'folder' : 'insert_drive_file' }}</mat-icon>
+          <mat-icon matListItemIcon>{{ entry.type === 'folder' ? folderIcon(entry) : 'insert_drive_file' }}</mat-icon>
         }
         <span matListItemTitle>{{ entry.name }}</span>
         <span matListItemLine class="entry-meta">{{ entry.path }}</span>
@@ -88,7 +88,7 @@
       @if (fileIcon(entry); as icon) {
         <i matListItemIcon [class]="icon" class="devicon-item"></i>
       } @else {
-        <mat-icon matListItemIcon>{{ entry.type === 'folder' ? 'folder' : 'insert_drive_file' }}</mat-icon>
+        <mat-icon matListItemIcon>{{ entry.type === 'folder' ? folderIcon(entry) : 'insert_drive_file' }}</mat-icon>
       }
       <span matListItemTitle>{{ entry.name }}</span>
       <span matListItemLine class="entry-meta">

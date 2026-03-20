@@ -38,6 +38,7 @@ export class FileExplorer implements OnInit, OnDestroy {
   clipboard = signal<FileSystemEntry | null>(null);
   clipboardOp = signal<'cut' | 'copy' | null>(null);
   currentFile = signal<FileSystemEntry | null>(null);
+  emptyFolders = signal<Set<string>>(new Set());
 
   breadcrumbs = computed(() => {
     const path = this.currentPath();
@@ -78,12 +79,13 @@ export class FileExplorer implements OnInit, OnDestroy {
   async loadEntries(): Promise<void> {
     this.loading.set(true);
     try {
-      const items = await this.fs.listDirectory(this.currentPath());
-      items.sort((a, b) => {
+      const result = await this.fs.listDirectoryWithMeta(this.currentPath());
+      result.entries.sort((a, b) => {
         if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
         return a.name.localeCompare(b.name);
       });
-      this.entries.set(items);
+      this.entries.set(result.entries);
+      this.emptyFolders.set(result.emptyFolders);
     } finally {
       this.loading.set(false);
     }
@@ -300,6 +302,10 @@ export class FileExplorer implements OnInit, OnDestroy {
     if (nameLC === '.gitignore') return FileExplorer.DEVICON_MAP['git'];
     if (nameLC === 'package.json') return FileExplorer.DEVICON_MAP['npm'];
     return FileExplorer.DEVICON_MAP[ext] ?? null;
+  }
+
+  folderIcon(entry: FileSystemEntry): string {
+    return this.emptyFolders().has(entry.path) ? 'folder_open' : 'folder';
   }
 
   formatSize(entry: FileSystemEntry): string {

@@ -22,14 +22,36 @@ export class FileSystemService {
   }
 
   async listDirectory(path: string): Promise<FileSystemEntry[]> {
+    const result = await this.listDirectoryWithMeta(path);
+    return result.entries;
+  }
+
+  async listDirectoryWithMeta(path: string): Promise<{ entries: FileSystemEntry[]; emptyFolders: Set<string> }> {
     const allDescendants = await this.db.getByPathPrefix(path);
     const depth = path === '/' ? 1 : path.split('/').filter(Boolean).length + 1;
 
-    return allDescendants.filter(entry => {
+    const entries = allDescendants.filter(entry => {
       if (entry.path === path) return false;
       const entryParts = entry.path.replace(/\/$/, '').split('/').filter(Boolean);
       return entryParts.length === depth;
     });
+
+    const folderPaths = new Set(
+      entries.filter(e => e.type === 'folder').map(e => e.path)
+    );
+
+    const emptyFolders = new Set<string>(folderPaths);
+    for (const desc of allDescendants) {
+      if (desc.path === path) continue;
+      for (const fp of emptyFolders) {
+        if (desc.path !== fp && desc.path.startsWith(fp)) {
+          emptyFolders.delete(fp);
+        }
+      }
+      if (emptyFolders.size === 0) break;
+    }
+
+    return { entries, emptyFolders };
   }
 
   async createFolder(parentPath: string, name: string): Promise<FileSystemEntry> {
