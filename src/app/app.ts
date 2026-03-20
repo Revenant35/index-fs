@@ -1,17 +1,25 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { FileExplorer } from './components/file-explorer/file-explorer';
 import { FileSystemService } from './services/file-system.service';
+import { AboutDialog } from './components/dialogs/about-dialog/about-dialog';
 
 @Component({
   selector: 'app-root',
-  imports: [MatToolbarModule, MatIconModule, FileExplorer],
+  imports: [MatButtonModule, MatToolbarModule, MatIconModule, FileExplorer],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App implements OnInit {
   private fs = inject(FileSystemService);
+  private dialog = inject(MatDialog);
+
+  openAbout(): void {
+    this.dialog.open(AboutDialog, { width: '320px' });
+  }
 
   async ngOnInit(): Promise<void> {
     await this.fs.initialize();

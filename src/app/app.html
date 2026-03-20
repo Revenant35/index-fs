@@ -1,5 +1,9 @@
 <mat-toolbar color="primary">
   <mat-icon>folder</mat-icon>
   <span class="toolbar-title">IndexDB Filesystem</span>
+  <span class="spacer"></span>
+  <button mat-icon-button (click)="openAbout()">
+    <mat-icon>info_outline</mat-icon>
+  </button>
 </mat-toolbar>
 <app-file-explorer />
