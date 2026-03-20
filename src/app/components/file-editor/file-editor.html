@@ -9,7 +9,7 @@
         <mat-icon>edit</mat-icon>
       </mat-button-toggle>
       <mat-button-toggle value="preview">
-        <mat-icon>{{ isMarkdown() ? 'visibility' : 'code' }}</mat-icon>
+        <mat-icon>visibility</mat-icon>
       </mat-button-toggle>
     </mat-button-toggle-group>
   }
@@ -26,23 +26,8 @@
 
 <div class="editor-content">
   @if (mode() === 'edit') {
-    <div class="editor-with-lines">
-      <div class="line-numbers" #lineNumbers>
-        @for (num of lineNumberList(); track num) {
-          <span>{{ num }}</span>
-        }
-      </div>
-      <textarea
-        #textareaEl
-        class="code-textarea"
-        [ngModel]="content()"
-        (ngModelChange)="content.set($event)"
-        (scroll)="syncScroll()"
-        spellcheck="false"></textarea>
-    </div>
-  } @else if (isMarkdown()) {
-    <div class="markdown-preview" #codeBlock></div>
+    <app-code-editor [filename]="entry().name" [(content)]="content" />
   } @else {
-    <pre class="code-preview"><code #codeBlock></code></pre>
+    <div class="markdown-preview" [innerHTML]="previewHtml()"></div>
   }
 </div>

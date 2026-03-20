@@ -34,50 +34,9 @@
   flex-direction: column;
 }
 
-.editor-with-lines {
-  display: flex;
+.code-editor {
   flex: 1;
   overflow: hidden;
-}
-
-.line-numbers {
-  display: flex;
-  flex-direction: column;
-  padding: 16px 0;
-  min-width: 48px;
-  text-align: right;
-  background: #f5f5f5;
-  border-right: 1px solid #e0e0e0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #999;
-  user-select: none;
-  overflow: hidden;
-
-  span {
-    padding: 0 12px 0 8px;
-  }
-}
-
-.code-textarea {
-  flex: 1;
-  width: 100%;
-  border: none;
-  outline: none;
-  resize: none;
-  padding: 16px;
-  font-size: 13px;
-  line-height: 1.5;
-  box-sizing: border-box;
-}
-
-.code-preview {
-  margin: 0;
-  padding: 16px;
-  overflow: auto;
-  flex: 1;
-  font-size: 13px;
-  line-height: 1.5;
 }
 
 .markdown-preview {
