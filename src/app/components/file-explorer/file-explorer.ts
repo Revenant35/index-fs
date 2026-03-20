@@ -141,9 +141,9 @@ export class FileExplorer implements OnInit, OnDestroy {
     await this.loadEntries();
   }
 
-  formatSize(size: number): string {
-    if (size === 0) return '—';
-    if (size < 1024) return size + ' B';
-    return (size / 1024).toFixed(1) + ' KB';
+  formatSize(entry: FileSystemEntry): string {
+    if (entry.type === 'folder') return '';
+    if (entry.size < 1024) return entry.size + ' B';
+    return (entry.size / 1024).toFixed(1) + ' KB';
   }
 }

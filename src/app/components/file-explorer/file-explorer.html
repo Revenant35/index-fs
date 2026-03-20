@@ -44,7 +44,7 @@
       <mat-icon matListItemIcon>{{ entry.type === 'folder' ? 'folder' : 'insert_drive_file' }}</mat-icon>
       <span matListItemTitle>{{ entry.name }}</span>
       <span matListItemLine class="entry-meta">
-        {{ formatSize(entry.size) }}
+        {{ formatSize(entry) }}
       </span>
       <div matListItemMeta>
         <button mat-icon-button [matMenuTriggerFor]="entryMenu" (click)="$event.stopPropagation()">
