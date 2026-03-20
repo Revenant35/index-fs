@@ -5,6 +5,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { marked } from 'marked';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-typescript';
@@ -63,7 +64,7 @@ const EXT_TO_LANG: Record<string, string> = {
   selector: 'app-file-editor',
   imports: [
     FormsModule, MatButtonModule, MatButtonToggleModule,
-    MatFormFieldModule, MatIconModule, MatInputModule,
+    MatFormFieldModule, MatIconModule, MatInputModule, MatTooltipModule,
   ],
   templateUrl: './file-editor.html',
   styleUrl: './file-editor.scss',
@@ -75,10 +76,29 @@ export class FileEditor {
   saved = output<string>();
 
   codeEl = viewChild<ElementRef>('codeBlock');
+  textareaEl = viewChild<ElementRef>('textareaEl');
+  lineNumbersEl = viewChild<ElementRef>('lineNumbers');
 
   content = signal('');
   mode = signal<'edit' | 'preview'>('edit');
   private initialized = false;
+
+  lineCount = computed(() => {
+    const text = this.content();
+    if (!text) return 1;
+    return text.split('\n').length;
+  });
+
+  lineNumberList = computed(() => {
+    const count = this.lineCount();
+    return Array.from({ length: count }, (_, i) => i + 1);
+  });
+
+  fileSize = computed(() => {
+    const bytes = new Blob([this.content()]).size;
+    if (bytes < 1024) return bytes + ' B';
+    return (bytes / 1024).toFixed(1) + ' KB';
+  });
 
   language = computed(() => {
     const ext = this.entry().name.split('.').pop()?.toLowerCase() ?? '';
@@ -119,12 +139,30 @@ export class FileEditor {
     }
   }
 
+  syncScroll(): void {
+    const textarea = this.textareaEl()?.nativeElement;
+    const gutter = this.lineNumbersEl()?.nativeElement;
+    if (textarea && gutter) {
+      gutter.scrollTop = textarea.scrollTop;
+    }
+  }
+
   save(): void {
     this.saved.emit(this.content());
   }
 
   close(): void {
     this.closed.emit();
+  }
+
+  download(): void {
+    const blob = new Blob([this.content()], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = this.entry().name;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   private updateHighlight(): void {

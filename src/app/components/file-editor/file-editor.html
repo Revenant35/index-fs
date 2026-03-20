@@ -14,6 +14,10 @@
     </mat-button-toggle-group>
   }
   <span class="spacer"></span>
+  <span class="file-meta">{{ lineCount() }} lines · {{ fileSize() }}</span>
+  <button mat-icon-button (click)="download()" matTooltip="Download">
+    <mat-icon>download</mat-icon>
+  </button>
   <button mat-flat-button color="primary" (click)="save()">
     <mat-icon>save</mat-icon>
     Save
@@ -22,11 +26,20 @@
 
 <div class="editor-content">
   @if (mode() === 'edit') {
-    <textarea
-      class="code-textarea"
-      [ngModel]="content()"
-      (ngModelChange)="content.set($event)"
-      spellcheck="false"></textarea>
+    <div class="editor-with-lines">
+      <div class="line-numbers" #lineNumbers>
+        @for (num of lineNumberList(); track num) {
+          <span>{{ num }}</span>
+        }
+      </div>
+      <textarea
+        #textareaEl
+        class="code-textarea"
+        [ngModel]="content()"
+        (ngModelChange)="content.set($event)"
+        (scroll)="syncScroll()"
+        spellcheck="false"></textarea>
+    </div>
   } @else if (isMarkdown()) {
     <div class="markdown-preview" #codeBlock></div>
   } @else {
